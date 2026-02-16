@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCR Construct Builder - Cafri Lab</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #2196F3;
+        }
+
+        .info-box h3 {
+            color: #1976D2;
+            margin-bottom: 8px;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-group input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .output-box {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            margin: 20px 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .output-box .highlight {
+            color: #4ec9b0;
+            font-weight: bold;
+        }
+
+        .output-box .sequence {
+            color: #ce9178;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .structure-diagram {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border: 2px solid #667eea;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        .structure-element {
+            display: inline-block;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .element-kozak { background: #ffcdd2; }
+        .element-alpha { background: #c8e6c9; }
+        .element-mc-alpha { background: #b2dfdb; }
+        .element-linker { background: #fff9c4; }
+        .element-beta { background: #bbdefb; }
+        .element-mc-beta { background: #b39ddb; }
+        .element-stop { background: #ffccbc; }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom-color: #667eea;
+            color: #667eea;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-card .label {
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 TCR Construct Builder</h1>
+            <p>Cafri Lab Protocol - pMSGV1 Vector Cloning</p>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('protocol')">📋 Protocol</button>
+                <button class="tab" onclick="switchTab('builder')">🔧 Builder</button>
+                <button class="tab" onclick="switchTab('reference')">📖 Reference</button>
+            </div>
+
+            <!-- Protocol Tab -->
+            <div id="protocol" class="tab-content active">
+                <div class="section">
+                    <h2>TCR Cloning Strategy</h2>
+                    <div class="info-box">
+                        <h3>Key Principles:</h3>
+                        <ul style="margin-left: 20px; line-height: 1.8;">
+                            <li><strong>Orientation:</strong> TCRα - TCRβ (preferred over β-α)</li>
+                            <li><strong>Constant Regions:</strong> Human → Mouse (enables tracking with murine antibodies)</li>
+                            <li><strong>Cysteine Modification:</strong> Reduces mispairing between chains</li>
+                            <li><strong>Linker:</strong> Furin-SGSG-P2A for stoichiometric expression</li>
+                        </ul>
+                    </div>
+
+                    <div class="structure-diagram">
+                        <h3 style="margin-bottom: 15px;">Construct Structure</h3>
+                        <div>
+                            <span class="structure-element element-kozak">Kozak-NcoI</span>
+                            <span class="structure-element element-alpha">TCRα VDJ</span>
+                            <span class="structure-element element-mc-alpha">mC-α</span>
+                            <span class="structure-element element-linker">Furin-SGSG-P2A</span>
+                            <span class="structure-element element-beta">TCRβ VJ</span>
+                            <span class="structure-element element-mc-beta">mC-β</span>
+                            <span class="structure-element element-stop">Stop-Stop</span>
+                            <span class="structure-element element-stop">EcoRI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Modifications Required</h2>
+                    <div class="info-box">
+                        <h3>5' End Modifications:</h3>
+                        <ul style="margin-left: 20px; line-height: 1.8;">
+                            <li>Add Kozak sequence: <code>ACCGCC</code></li>
+                            <li>Add NcoI site: <code>CCATGG</code></li>
+                            <li>Start codon: <code>ATG</code> (Met)</li>
+                            <li>2nd amino acid replaced with: <code>GXX</code> (Alanine - required for NcoI)</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>3' End Modifications:</h3>
+                        <ul style="margin-left: 20px; line-height: 1.8;">
+                            <li>Add two stop codons: <code>TGA TAA</code></li>
+                            <li>Add EcoRI site: <code>GAATTC</code></li>
+                        </ul>
+                    </div>
+
+                    <div class="warning">
+                        <strong>⚠️ Important:</strong>
+                        <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                            <li>Codon optimize for human expression</li>
+                            <li>Exclude NcoI and EcoRI sites from TCR sequence</li>
+                            <li>Remove native signal peptide (start from position after MA)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Murine Constant Region Modifications</h2>
+                    <div class="info-box">
+                        <h3>TCRα Constant Region:</h3>
+                        <p>Changes: <strong>T48C, S121L, M114I, G115V</strong></p>
+                        <p>Location: Transmembrane region</p>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>TCRβ Constant Region:</h3>
+                        <p>Changes: <strong>SxxC</strong></p>
+                        <p>Location: Transmembrane region</p>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>Reference:</h3>
+                        <p><a href="http://www.ncbi.nlm.nih.gov/pubmed/17440104" target="_blank" style="color: #667eea;">http://www.ncbi.nlm.nih.gov/pubmed/17440104</a></p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Linker Sequence</h2>
+                    <div class="info-box">
+                        <h3>Furin-SGSG-P2A Linker</h3>
+                        <p><strong>Amino Acid Sequence:</strong></p>
+                        <code style="display: block; background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 4px;">
+                            RAKRSGSGAT NFSLLKQAGD VEENPGP
+                        </code>
+                        <p><strong>Function:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                            <li><strong>Furin (RAKR):</strong> Protease recognition site</li>
+                            <li><strong>SGSG:</strong> Flexible linker</li>
+                            <li><strong>P2A:</strong> Ensures stoichiometric expression by ribosomal skipping of G-P bond</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Builder Tab -->
+            <div id="builder" class="tab-content">
+                <div class="section">
+                    <h2>Build Your TCR Construct</h2>
+                    
+                    <div class="input-group">
+                        <label>TCRα Variable Region (VDJ) - Amino Acid Sequence:</label>
+                        <textarea id="tcr-alpha" placeholder="Enter TCRα amino acid sequence (without signal peptide)...">VTQTPKFQVLKTGQSMTLQCAQDMNHEYMSWYRQDPGMGLRLIHYSVGAGITDQGEVPNGYNVSRSTTEDFPLRLLSAAPSQTSVYFCASSYSTSGYTQYFGPGTRLTVL</textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>TCRβ Variable Region (VJ) - Amino Acid Sequence:</label>
+                        <textarea id="tcr-beta" placeholder="Enter TCRβ amino acid sequence (without signal peptide)...">VMQIPQYQHVQEGEDFTTYCNSSTTLSNIQWYKQRPGGHPVFLIQILKVSGAEVKKQKRLTFQFGEAKKNSSLHITATQTTDVGTYFCAGEGSGGYNKLIFGAGTRLAVHP</textarea>
+                    </div>
+
+                    <button class="button" onclick="buildConstruct()">🔬 Build TCR Construct</button>
+                    <button class="button button-secondary" onclick="clearInputs()">🔄 Clear All</button>
+
+                    <div id="results" style="display: none;">
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="number" id="stat-total-length">0</div>
+                                <div class="label">Total Length (AA)</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="number" id="stat-alpha-length">0</div>
+                                <div class="label">TCRα Length (AA)</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="number" id="stat-beta-length">0</div>
+                                <div class="label">TCRβ Length (AA)</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="number" id="stat-nt-length">0</div>
+                                <div class="label">Nucleotide Length</div>
+                            </div>
+                        </div>
+
+                        <div class="success">
+                            ✅ Construct built successfully! Ready for cloning into pMSGV1.
+                        </div>
+
+                        <h3 style="margin-top: 30px; color: #667eea;">Complete Amino Acid Sequence:</h3>
+                        <div class="output-box" id="aa-output"></div>
+
+                        <button class="button" onclick="copyToClipboard('aa-output')">📋 Copy AA Sequence</button>
+                        <button class="button button-secondary" onclick="downloadSequence('aa')">💾 Download AA Sequence</button>
+
+                        <h3 style="margin-top: 30px; color: #667eea;">Annotated Structure:</h3>
+                        <div class="output-box" id="structure-output"></div>
+
+                        <h3 style="margin-top: 30px; color: #667eea;">Cloning Primers:</h3>
+                        <div class="output-box" id="primers-output"></div>
+                        
+                        <button class="button" onclick="copyToClipboard('primers-output')">📋 Copy Primers</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reference Tab -->
+            <div id="reference" class="tab-content">
+                <div class="section">
+                    <h2>Example TCR Construct</h2>
+                    <div class="info-box">
+                        <h3>Complete Example from Protocol:</h3>
+                        <p><strong>Structure:</strong> VDJ, mC-α, Furin/SGSG/P2A, VJ, mC-β</p>
+                    </div>
+
+                    <h3 style="margin-top: 20px;">Full Amino Acid Sequence:</h3>
+                    <div class="output-box" style="font-size: 0.75em;">
+<span class="highlight">TCRα VDJ:</span>
+MAIGLLLCCAALSLLLWAGPVNAGVTQTPKFQVLKTGQSMTLQCAQDMNHEYMSWYRQDPGMGLRLIHYSVGAGITDQGEVPNGYNVSRSTTEDFPLRLLSAAPSQTSVYFCASSYSTSGYTQYFGPGTRLTVL
+
+<span class="highlight">Murine TCRα Constant (mC-α):</span>
+EDLRNVTPPKVSLFEPSKAEIANQKQKATLVCLARGFFPDHVELSWWVNGKEVHSGVCTDPQPAYKESYNYSCISSRLRVSATFWHNPRNHFRCQVQFHGLSEEDKWPEGSPKPVTQNISAEAWGRADCGITSASYQQGVLSATILYEILLGKATLYAVLVSTLVVMAMVKRKNS
+
+<span class="highlight">Furin-SGSG-P2A Linker:</span>
+RAKRSGSGAT NFSLLKQAGD VEENPGP
+
+<span class="highlight">TCRβ VJ:</span>
+MLLITSMLVL WMQLSQVNGQ QVMQIPQYQH VQEGEDFITY CNSSTLSN IQWYKQRPGG HPVFLIQLVK SGEVKKQKRL TFQFGEAKKN SSLHITATQT TDVGTYFCAG EGSGSYNKLI FGAGTRLAVHP
+
+<span class="highlight">Murine TCRβ Constant (mC-β):</span>
+NIQNPDPAVYQLKDPRSQDSTLCLFTDFDSQINVPKTMESGTEFITDKCVLDMKAMDSKSNGAIAWSNQTSSTCQDIFKETNATYPSSDVPCDATLTEKSFETDMNLNFQNLSVIVLRILLLLKVAGFNLLMTLRLWSS
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>NcoI/EcoRI Cloning Sites</h2>
+                    <div class="info-box">
+                        <h3>5' Structure (NcoI site):</h3>
+                        <code style="display: block; background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 4px; font-size: 0.9em;">
+                            ACCGCCATGGXX - [TCR sequence]<br>
+                            ↑ Kozak  ↑NcoI ↑Met ↑Ala
+                        </code>
+                        <p style="margin-top: 10px;"><strong>Note:</strong> The XX are bases for Alanine (A). The 2nd amino acid must start with nucleotide G for NcoI site to work.</p>
+                    </div>
+
+                    <div class="info-box">
+                        <h3>3' Structure (EcoRI site):</h3>
+                        <code style="display: block; background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 4px; font-size: 0.9em;">
+                            [TCR sequence] - TGATAAGAATTC<br>
+                            ↑Stop1 ↑Stop2 ↑EcoRI
+                        </code>
+                    </div>
+
+                    <div class="warning">
+                        <strong>⚠️ Critical:</strong>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>NcoI recognition: C^CATGG</li>
+                            <li>EcoRI recognition: G^AATTC</li>
+                            <li>Must exclude these sites from internal sequence</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2>Constant Region Sequences</h2>
+                    
+                    <h3 style="margin-top: 20px;">Murine TCRα Constant (Cysteine-Modified):</h3>
+                    <div class="output-box" style="font-size: 0.8em;">
+EDLRNVTPPKVSLFEPSKAEIANQKQKATLVCLARGFFPDHVELSWWVNGKEVHSGVCTDPQPAYKESYNYSCLSSRLRVSATFWHNPRNHFRCQVQFHGLSEEDKWPEGSPKPVTQNISAEAWGRADCGITSASYQQGVLSATILYEILLGKATLYAVLVSTLVVMAMVKRKNS
+
+<span class="highlight">Key modifications: T48C, S121L, M114I, G115V in transmembrane region</span>
+                    </div>
+
+                    <h3 style="margin-top: 20px;">Murine TCRβ Constant (Cysteine-Modified):</h3>
+                    <div class="output-box" style="font-size: 0.8em;">
+NIQNPDPAVYQLKDPRSQDSTLCLFTDFDSQINVPKTMESGTEFITDKCVLDMKAMDSKSNGAIAWSNQTSSTCQDIFKETNATYPSSDVPCDATLTEKSFETDMNLNFQNLSVIVLRILLLLKVAGFNLLMTLRLWSS
+
+<span class="highlight">Key modifications: SxxC in transmembrane region</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constant regions and linker
+        const MOUSE_TCR_ALPHA_CONSTANT = "EDLRNVTPPKVSLFEPSKAEIANQKQKATLVCLARGFFPDHVELSWWVNGKEVHSGVCTDPQPAYKESYNYSCLSSRLRVSATFWHNPRNHFRCQVQFHGLSEEDKWPEGSPKPVTQNISAEAWGRADCGITSASYQQGVLSATILYEILLGKATLYAVLVSTLVVMAMVKRKNS";
+        const FURIN_P2A_LINKER = "RAKRSGSGGATNFSLLKQAGDVEENPGP";
+        const MOUSE_TCR_BETA_CONSTANT = "NIQNPDPAVYQLKDPRSQDSTLCLFTDFDSQINVPKTMESGTEFITDKCVLDMKAMDSKSNGAIAWSNQTSSTCQDIFKETNATYPSSDVPCDATLTEKSFETDMNLNFQNLSVIVLRILLLLKVAGFNLLMTLRLWSS";
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function buildConstruct() {
+            const alphaVar = document.getElementById('tcr-alpha').value.trim().replace(/\s+/g, '').toUpperCase();
+            const betaVar = document.getElementById('tcr-beta').value.trim().replace(/\s+/g, '').toUpperCase();
+
+            if (!alphaVar || !betaVar) {
+                alert('Please enter both TCRα and TCRβ variable regions');
+                return;
+            }
+
+            // Build complete construct
+            const completeAA = "MA" + alphaVar + MOUSE_TCR_ALPHA_CONSTANT + FURIN_P2A_LINKER + betaVar + MOUSE_TCR_BETA_CONSTANT;
+
+            // Calculate stats
+            const totalLength = completeAA.length;
+            const alphaLength = 2 + alphaVar.length + MOUSE_TCR_ALPHA_CONSTANT.length;
+            const betaLength = betaVar.length + MOUSE_TCR_BETA_CONSTANT.length;
+            const linkerLength = FURIN_P2A_LINKER.length;
+
+            // Update stats
+            document.getElementById('stat-total-length').textContent = totalLength;
+            document.getElementById('stat-alpha-length').textContent = alphaLength;
+            document.getElementById('stat-beta-length').textContent = betaLength;
+            document.getElementById('stat-nt-length').textContent = (totalLength * 3) + 30; // +30 for Kozak, stops, sites
+
+            // Format AA output
+            const aaOutput = formatSequence(completeAA, 60);
+            document.getElementById('aa-output').innerHTML = aaOutput;
+
+            // Create structure annotation
+            const structureOutput = `
+<span class="highlight">═══ 5' END ═══</span>
+Kozak-NcoI:     ACCGCCATGG (adds M-A at start)
+
+<span class="highlight">═══ TCRα CHAIN ═══</span>
+Variable (VDJ): ${formatSequence("MA" + alphaVar, 60)}
+Length: ${alphaVar.length + 2} AA
+
+Constant (mC):  ${formatSequence(MOUSE_TCR_ALPHA_CONSTANT, 60)}
+Length: ${MOUSE_TCR_ALPHA_CONSTANT.length} AA
+Modifications: T48C, S121L, M114I, G115V
+
+<span class="highlight">═══ LINKER ═══</span>
+Furin-P2A:      ${FURIN_P2A_LINKER}
+Length: ${FURIN_P2A_LINKER.length} AA
+Function: Stoichiometric expression via ribosomal skipping
+
+<span class="highlight">═══ TCRβ CHAIN ═══</span>
+Variable (VJ):  ${formatSequence(betaVar, 60)}
+Length: ${betaVar.length} AA
+
+Constant (mC):  ${formatSequence(MOUSE_TCR_BETA_CONSTANT, 60)}
+Length: ${MOUSE_TCR_BETA_CONSTANT.length} AA
+Modifications: SxxC motif
+
+<span class="highlight">═══ 3' END ═══</span>
+Stop codons:    TGATAA
+EcoRI site:     GAATTC
+`;
+            document.getElementById('structure-output').innerHTML = structureOutput;
+
+            // Create primer suggestions
+            const first20AA = completeAA.substring(0, 20);
+            const last20AA = completeAA.substring(completeAA.length - 20);
+            
+            const primersOutput = `
+<span class="highlight">Forward Primer (5' NcoI):</span>
+Add to 5' of TCRα:
+- Kozak sequence: ACCGCC
+- NcoI site: CCATGG
+- Start codon: ATG (Met)
+- Replace 2nd AA with Alanine: GCX (X = any nucleotide G)
+
+Example primer design:
+5'- ACCGCC CCATGG GCX [your codon-optimized TCRα sequence] -3'
+
+<span class="highlight">Reverse Primer (3' EcoRI):</span>
+Add to 3' of TCRβ:
+- Two stop codons: TGATAA
+- EcoRI site: GAATTC
+
+Example primer design:
+5'- [reverse complement of your TCRβ end] TGATAA GAATTC -3'
+
+<span class="highlight">⚠️ Important Notes:</span>
+1. Codon optimize entire sequence for human expression
+2. Check for and remove internal NcoI (CCATGG) and EcoRI (GAATTC) sites
+3. Remove native signal peptides from both chains
+4. Verify cysteine modifications in constant regions
+5. Total construct should be ~${totalLength} AA (~${(totalLength * 3) + 30} nucleotides with sites)
+
+<span class="highlight">Suggested Next Steps:</span>
+1. Use a codon optimization tool for human expression
+2. Screen optimized sequence for restriction sites
+3. Order as gene synthesis from vendor
+4. Clone into pMSGV1 using NcoI/EcoRI
+5. Verify sequence by Sanger sequencing
+`;
+            document.getElementById('primers-output').innerHTML = primersOutput;
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function formatSequence(seq, lineLength) {
+            let formatted = '';
+            for (let i = 0; i < seq.length; i += lineLength) {
+                const chunk = seq.substring(i, i + lineLength);
+                formatted += chunk + '\n';
+            }
+            return formatted.trim();
+        }
+
+        function clearInputs() {
+            document.getElementById('tcr-alpha').value = '';
+            document.getElementById('tcr-beta').value = '';
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.innerText;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = event.target.textContent;
+                event.target.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    event.target.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy: ' + err);
+            });
+        }
+
+        function downloadSequence(type) {
+            const aaSequence = document.getElementById('aa-output').innerText;
+            const structure = document.getElementById('structure-output').innerText;
+            const primers = document.getElementById('primers-output').innerText;
+
+            const content = `TCR CONSTRUCT - Generated by Cafri Lab TCR Builder
+═══════════════════════════════════════════════════════════
+
+COMPLETE AMINO ACID SEQUENCE:
+${aaSequence}
+
+${structure}
+
+${primers}
+
+Generated: ${new Date().toLocaleString()}
+Protocol: TCR cloning into pMSGV1 vector (NcoI/EcoRI)
+`;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'TCR_construct_' + new Date().getTime() + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Load example on page load
+        window.addEventListener('load', () => {
+            document.getElementById('tcr-alpha').value = "VTQTPKFQVLKTGQSMTLQCAQDMNHEYMSWYRQDPGMGLRLIHYSVGAGITDQGEVPNGYNVSRSTTEDFPLRLLSAAPSQTSVYFCASSYSTSGYTQYFGPGTRLTVL";
+            document.getElementById('tcr-beta').value = "VMQIPQYQHVQEGEDFTTYCNSSTTLSNIQWYKQRPGGHPVFLIQILVKSGAEVKKQKRLTFQFGEAKKNSSLHITATQTTDVGTYFCAGEGSGGYNKLIFGAGTRLAVHP";
+        });
+    </script>
+</body>
+</html>
